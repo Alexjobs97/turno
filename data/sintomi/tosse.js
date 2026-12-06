@@ -36,11 +36,40 @@ esame:[
 ],
 
 /* ---------- ALBERO DECISIONALE ---------- */
+calcoli:["crb","wells","perc","bpco"],
+fontiVisita:["msd_tos","ers_cc","er_pac"],
+
+parametri:{
+ nota:"Soglie tratte dalle schede polmonite e BPCO (Emilia-Romagna) e GINA. Valori nella norma non escludono la gravità; nel BPCO cronico valuta il basale.",
+ fonti:["er_pac","er_bpco","gina","nice120","wells"],
+ valuta:v=>{
+  const o=DB.soglie(v),{spo:S,fr:F,fc:C,pad:D,tc:T}=v;
+  if(S!==null&&S>=92&&S<94)o.a.push("SpO₂ 92–93%: non compatibile con asma lieve");
+  if(F!==null&&F>=24&&F<30)o.a.push("FR ≥24: criterio di gravità nella BPCO");
+  if(C!==null&&C<=130){if(C>100)o.a.push("FC >100: pesa nel Wells");else if(C>=95)o.a.push("FC ≥95: criterio di gravità nella BPCO")}
+  if(D!==null&&D<=60)o.a.push("PA diastolica ≤60: è un criterio del CRB-65±DS se sospetti polmonite");
+  if(T!==null&&T>=38)o.a.push("Febbre ≥38 °C: considera polmonite");
+  return o;
+ }
+},
+
+mappa:{
+ titolo:"TOSSE nell'adulto",
+ allarme:"Sì → 118 / PS · Emottisi → [[q:emottisi|percorso dedicato]]",
+ domanda:"2. Da quanto dura?",
+ colonne:[
+  ["Acuta <3 settimane",[["Febbre, crepitii, tachipnea",[["polmonite","Polmonite → CRB-65"]]],["Malattia nota che peggiora",[["asma","Asma"],["bpco","BPCO"]]],["Infezione vie aeree",[["urti","Vie superiori: no antibiotico"],["bronchite","Bronchite: non di routine"]]],["Non infettiva",[["rinite","Allergia"],["embolia","Embolia polmonare"],["scompenso","Scompenso"]]]]],
+  ["Subacuta 3–8 settimane",[["Dopo infezione, in calo",[["post","Post-infettiva"]]],["Parossistica",[["pertosse","Pertosse"]]],["Sintomi sistemici",[["tbc","Tubercolosi"]]],["Altrimenti: come la cronica"]]],
+  ["Cronica >8 settimane",[["Prima: allarmi?",[["neoplasia","Neoplasia"],["tbc","TBC"]]],["Poi: fumo → stop",[["ace","ACE-inibitore?"]]],["Rx torace + spirometria"],["Tratti trattabili",[["asma","Asma / eosinofilia"],["uacs","Scolo retronasale"],["mrge","Reflusso"],["bpco","BPCO"]]],["Nessuna risposta",[["refrattaria","Refrattaria → specialista"]]]]]
+ ],
+ fonti:["nice120","ers_cc","er_pac","er_bro","gina"]
+},
+
 albero:{
  start:"allarme",
  nodi:{
   allarme:{d:"È presente almeno un segno di allarme?",aiuto:"redflags",o:[["Sì","urgenza"],["No","emottisi"]]},
-  urgenza:{esito:"Emergenza: attiva 118 / invia in PS",tono:"rosso",passi:["ABCDE, monitorizza i parametri, non lasciare solo il paziente","Ossigeno se ipossiemico: target 92–95% nell'asma; 88–92% se BPCO con rischio di ipercapnia {v}","Broncospasmo: [[salbutamolo]] + [[ipratropio]]; [[prednisone]] se asma/BPCO","Anafilassi: adrenalina IM 0,5 mg (1 mg/ml) nella coscia, per prima {v}","ECG se disponibile; accesso venoso se possibile {v}"],q:["asma","bpco","polmonite","embolia","scompenso","emottisi"]},
+  urgenza:{esito:"Emergenza: attiva 118 / invia in PS",tono:"rosso",passi:["ABCDE, monitorizza i parametri, non lasciare solo il paziente","Ossigeno se ipossiemico: target 92–95% nell'asma; 88–92% se BPCO con rischio di ipercapnia {v}","Broncospasmo: [[salbutamolo]] + [[ipratropio]]; [[prednisone]] se asma/BPCO","Anafilassi: per prima [[adrenalina]] IM 0,5 mg (0,5 ml di 1 mg/ml) nella coscia","ECG se disponibile; accesso venoso se possibile {v}"],q:["asma","bpco","polmonite","embolia","scompenso","emottisi"]},
   emottisi:{d:"C'è sangue nell'espettorato (anche in piccola quantità)?",o:[["Sì","e_emo"],["No","durata"]]},
   e_emo:{esito:"Percorso emottisi",tono:"ambra",passi:["Conferma che sia vera emottisi (non epistassi né ematemesi)","Abbondante, ripetuta o paziente instabile → PS","Valuta embolia polmonare (calcolatore di Wells), polmonite, TBC, neoplasia","Rx torace in tempi rapidi; se negativo ma persistono fattori di rischio (fumo, età) → TC / pneumologo"],q:["emottisi","embolia","tbc","neoplasia"]},
   durata:{d:"Da quanto tempo dura?",o:[["Meno di 3 settimane (acuta)","polmonite"],["3–8 settimane (subacuta)","subacuta"],["Più di 8 settimane (cronica)","allarme_cron"]]},
@@ -52,7 +81,7 @@ albero:{
   e_bpco:{esito:"Riacutizzazione di BPCO",tono:"ambra",passi:["Valuta gravità (calcolatore) e criteri di PS","SABA ± SAMA: [[salbutamolo]], [[ipratropio]]","Moderata/grave: [[prednisone]] 30–40 mg/die per 5 giorni","Antibiotico solo con criteri di infezione batterica"],q:["bpco"],calc:"bpco"},
   altro_acuto:{d:"Quale quadro è più coerente?",o:[["Dispnea improvvisa, tachicardia, fattori di rischio trombotico","e_ep"],["Ortopnea, edemi, rantoli basali","e_sc"],["Prurito, starnuti, stagionalità, senza febbre","e_all"],["Infezione delle vie respiratorie","compromesso"]]},
   e_ep:{esito:"Sospetta embolia polmonare",tono:"rosso",passi:["Calcola Wells","In guardia medica, se l'EP non è esclusa → PS"],q:["embolia"],calc:"wells"},
-  e_sc:{esito:"Sospetto scompenso cardiaco",tono:"rosso",passi:["Esordio acuto o ipossiemia → PS","Forma stabile → ECG, BNP/NT-proBNP, ecocardiogramma {v}"],q:["scompenso"]},
+  e_sc:{esito:"Sospetto scompenso cardiaco",tono:"rosso",passi:["Esordio acuto o ipossiemia → PS","Forma stabile → ECG, NT-proBNP (soglie per età nel quadro), ecocardiogramma"],q:["scompenso"]},
   e_all:{esito:"Tosse su base allergica / rinitica",tono:"verde",passi:["[[mometasone-nasale]] e/o [[cetirizina]]","Cerca asma associata (sibili, tosse notturna)"],q:["rinite","asma"]},
   compromesso:{d:"Condizioni generali e rischio di complicanze (visita in presenza)",nota:"Alto rischio: comorbidità rilevanti; >65 anni con 2 o più (o >80 con 1 o più) tra ricovero nell'ultimo anno, diabete, scompenso, corticosteroidi orali.",o:[["Sistemicamente molto compromesso","e_ab"],["Alto rischio di complicanze","e_risk"],["Nessuno dei due","urti"]]},
   e_ab:{esito:"Antibiotico immediato e valuta l'invio",tono:"rosso",passi:["Cerca sepsi e polmonite: se presenti segni di allarme → PS","NICE: offrire antibiotico immediato; scelte: [[doxiciclina]], oppure [[amoxicillina]] o [[claritromicina]]","Gravidanza: no doxiciclina; preferita [[amoxicillina]] (NICE)"],q:["polmonite","bronchite"]},
@@ -85,7 +114,7 @@ albero:{
 
 /* ---------- DIAGNOSI DIFFERENZIALI ---------- */
 quadri:[
-{id:"urti",nome:"Infezione vie aeree superiori",cat:"Acuta",tag:["raffreddore","mal di gola","rinorrea","naso chiuso","febbricola","influenza","virale"],
+{id:"urti",nome:"Infezione vie aeree superiori",cat:"Acuta",tag:["raffreddore","faringodinia","rinorrea","naso chiuso","febbricola","influenza","virale"],
  sospetta:["Rinorrea, faringodinia, malessere; torace libero"],test:["Nessuno di routine","Tamponi (SARS-CoV-2, influenza) se cambiano la gestione {v}"],
  terapia:["NIENTE antibiotico","[[paracetamolo]]; [[ibuprofene]] se non basta","Autocura (evidenze limitate): miele, pelargonium, guaifenesina","Antitussivo se tosse secca disturbante: [[destrometorfano]] o [[levodropropizina]]"],
  evita:["Mucolitici, broncodilatatori, cortisonici salvo altra indicazione","Antistaminici, decongestionanti e codeina non aiutano la tosse"],
@@ -115,7 +144,7 @@ quadri:[
 {id:"bpco",nome:"BPCO (riacutizzazione e bronchite cronica)",cat:"Acuta / cronica",tag:["fumatore","fumo","bpco","catarro","dispnea","fiato corto","affanno","sibili","espettorato purulento"],
  sospetta:["Fumo/esposizioni, età >40, tosse cronica, espettorato, dispnea","Riacutizzazione: più dispnea, volume o purulenza dell'espettorato","Diagnosi: FEV1/FVC post-broncodilatatore <0,7"],
  test:["Gravità (Emilia-Romagna): VAS dispnea, FR, FC, SpO₂, PCR","Differenziale: Rx torace, EGA, ECG, PCR POC","Escludi scompenso, polmonite, embolia polmonare"],
- terapia:["SABA ± SAMA: [[salbutamolo]], [[ipratropio]]","Moderata/grave: [[prednisone]] 30–40 mg/die per 5 giorni (GOLD 2026: non oltre 5 giorni)","Antibiotico (5 giorni) se moderata/grave con più purulenza + almeno un altro segno, o ventilazione","Senza rischio MDR/Pseudomonas: [[amoxicillina]] 1 g ogni 8 h","Rischio MDR: [[amoxi-clav]] 875/125 ogni 8 h","Rischio P. aeruginosa: [[levofloxacina]] 750 mg/die (valuta infettivologo). Attenzione: se associata a steroide aumenta il rischio tendineo","Allergia penicilline: [[doxiciclina]] 200 poi 100 mg; con rischio MDR cotrimossazolo 800/160 ogni 12 h"],
+ terapia:["SABA ± SAMA: [[salbutamolo]], [[ipratropio]]","Moderata/grave: [[prednisone]] 30–40 mg/die per 5 giorni (GOLD 2026: non oltre 5 giorni)","Antibiotico (5 giorni) se moderata/grave con più purulenza + almeno un altro segno, o ventilazione","Senza rischio MDR/Pseudomonas: [[amoxicillina]] 1 g ogni 8 h","Rischio MDR: [[amoxi-clav]] 875/125 ogni 8 h","Rischio P. aeruginosa: [[levofloxacina]] 750 mg/die (valuta infettivologo). Attenzione: se associata a steroide aumenta il rischio tendineo","Allergia penicilline: [[doxiciclina]] 200 poi 100 mg; con rischio MDR [[cotrimossazolo]] 800/160 ogni 12 h"],
  fattori:["MDR: comorbidità, BPCO severa, bronchiectasie, antibiotici negli ultimi 3 mesi, ≥2 riacutizzazioni/anno","Pseudomonas: bronchiectasie, infezione o colonizzazione nota"],
  rientro:["PS: peggioramento improvviso respiratorio o neurologico, cianosi, comorbidità gravi (scompenso, aritmie nuove), fallimento terapia, supporto domiciliare insufficiente","Dopo la riacutizzazione rivedi la terapia di fondo"],
  nota:"Il report GOLD 2027 è uscito a novembre 2026 e non è stato possibile leggerlo: confronta steroidi, broncodilatatori e diagnosi.",fonti:["er_bpco","alk_bpco","gold26s","gold27"]},
@@ -156,12 +185,16 @@ quadri:[
  terapia:["Tratta la causa; non sedare la tosse prima di aver inquadrato {v}"],rientro:["PS: emottisi abbondante, ripetuta, instabilità, ipossiemia, sospetta EP"],fonti:["msd_emo"]},
 
 {id:"embolia",nome:"Embolia polmonare",cat:"Allarme",tag:["dispnea improvvisa","affanno","dolore toracico","dolore al petto","tachicardia","polpaccio","gamba gonfia","sincope","immobilizzazione","intervento","emottisi","tvp"],
- sospetta:["Dispnea improvvisa, dolore pleuritico, tachicardia, emottisi, segni di TVP, fattori di rischio"],test:["Wells (calcolatore)","≤4: D-dimero (soglia aggiustata per età sopra i 50 anni)","> 4: angio-TC direttamente"],
- terapia:["Invio in PS; anticoagulazione gestita in base a rischio emorragico e protocolli {v}"],rientro:["Instabilità emodinamica: 118"],fonti:["wells"]},
+ sospetta:["Dispnea improvvisa, dolore pleuritico, tachicardia, emottisi, segni di TVP, fattori di rischio"],test:["Sospetto basso: criteri PERC (se tutti negativi non serve il D-dimero)","Wells (calcolatore)","≤4: D-dimero (soglia aggiustata per età sopra i 50 anni)","> 4: angio-TC direttamente","Una SpO₂ normale non esclude l'embolia"],
+ terapia:["Invio in PS; anticoagulazione gestita in base a rischio emorragico e protocolli {v}"],rientro:["Instabilità emodinamica: 118"],fonti:["wells","perc","msd_disp"]},
 
-{id:"scompenso",nome:"Scompenso cardiaco",cat:"Allarme / cronica",tag:["ortopnea","edemi","gambe gonfie","affanno","notturna","dispnea","cardiopatico","scompenso","supino"],
- sospetta:["Tosse in clinostatismo, ortopnea, dispnea parossistica notturna, edemi, rantoli basali, giugulari turgide {v}"],test:["ECG, SpO₂, BNP/NT-proBNP, Rx torace, ecocardiogramma {v}"],terapia:["Edema polmonare acuto: 118, posizione seduta, O₂; diuretico dell'ansa EV secondo competenza e protocollo {v}"],
- nota:"Scheda provvisoria: da completare con le linee guida ESC.",fonti:[]},
+{id:"scompenso",nome:"Scompenso cardiaco / edema polmonare",cat:"Allarme / cronica",tag:["ortopnea","edemi","gambe gonfie","caviglie gonfie","affanno","notturna","dispnea","cardiopatico","scompenso","supino","edema polmonare","aumento di peso"],
+ sospetta:["Dispnea da sforzo, ortopnea, dispnea parossistica notturna, tosse in clinostatismo, edemi {v}","Esame: rantoli bibasali, terzo tono, giugulari turgide, epatomegalia {v}","Edema polmonare acuto: dispnea grave, tachipnea, ortopnea, sudorazione, ansia, espettorato schiumoso o rosato, crepitii diffusi"],
+ test:["ECG, SpO₂, PA; Rx torace, funzione renale, elettroliti, emocromo {v}","Forma stabile, NT-proBNP (ESC 2026): scompenso più probabile se ≥125 pg/ml (<50 anni), ≥250 (50–74), ≥500 (≥75). Sotto soglia non è escluso (specie obesità o frazione di eiezione preservata)","NT-proBNP ≥2000 (soglia ESC-HFA / NICE): ecocardiogramma e specialista entro 2 settimane","Obesità (proposta ESC-HFA): abbassa le soglie del 25% (BMI 30–34,9), 30% (35–39,9), 40% (≥40)","Sospetto scompenso acuto: NT-proBNP <300 lo rende improbabile; probabile se >450 (<50 anni), >900 (50–74), >1800 (≥75); >5000 in genere ricovero"],
+ terapia:["Edema polmonare / scompenso acuto: 118, paziente seduto, accesso venoso","O₂ se SpO₂ <90% (senza ipossiemia può essere dannoso)","CPAP / ventilazione non invasiva precoce se distress, FR >25 e SpO₂ <90% (cautela se ipotensione)","[[furosemide]] EV: 40 mg se non assumeva diuretici; altrimenti il doppio della dose orale giornaliera","Nitrati EV: considerabili se PA sistolica >110 mmHg, secondo competenza e protocollo","Forma stabile: ecocardiogramma e cardiologo"],
+ rientro:["PA sistolica <100 mmHg in un edema polmonare: segno preoccupante","PS: esordio acuto, ipossiemia, ipotensione, dolore toracico, aritmia nuova, sincope, peggioramento rapido {v}"],
+ nota:"Soglie e dosi in acuto derivano da sintesi secondarie delle linee guida ESC 2026: il testo originale non è stato letto.",
+ fonti:["esc_hf_pc","hf_np","hf_acuto","esc_hf_press","msd_epa","s_furo"]},
 
 {id:"neoplasia",nome:"Neoplasia polmonare",cat:"Cronica",tag:["calo di peso","fumatore","sangue","raucedine","emottisi","tumore","dimagrimento"],
  sospetta:["Fumatore con tosse nuova o cambiata, emottisi, calo di peso, dolore, disfonia, polmoniti recidivanti nella stessa sede {v}"],test:["Rx torace; TC torace anche se Rx negativo e sospetto alto {v}"],terapia:["Invio rapido a pneumologia secondo PDTA locale {v}"],fonti:["msd_tos"]},
@@ -172,4 +205,4 @@ quadri:[
 ]
 });
 
-DB.inArrivo = ["Mal di gola","Febbre","Dispnea","Dolore toracico","Dolore addominale","Cefalea","Lombalgia","Disuria","Diarrea e vomito","Vertigini","Rialzo pressorio","Rash cutaneo"];
+DB.inArrivo = ["Febbre","Dolore toracico","Dolore addominale","Cefalea","Lombalgia","Diarrea e vomito","Vertigini","Rialzo pressorio","Rash cutaneo"];

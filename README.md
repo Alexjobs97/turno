@@ -1,6 +1,6 @@
 # Turno · assistente clinico per guardia medica e sostituzioni
 
-Sito statico (HTML/CSS/JS, nessuna installazione). Versione 0.1: sintomo **tosse** (adulto) e schede dei farmaci collegati.
+Sito statico (HTML/CSS/JS, nessuna installazione). Versione 0.2: **tosse, dispnea, mal di gola, disturbi urinari** (adulto) e schede dei farmaci collegati.
 
 ## Provarlo sul computer
 Apri `index.html` con il browser.
@@ -15,8 +15,8 @@ Sul telefono: "Aggiungi a schermata Home". Dopo la prima visita funziona anche s
 
 ## Aggiungere contenuti
 - Nuovo farmaco: un blocco in `data/farmaci.js`.
-- Nuovo sintomo: copia `data/sintomi/tosse.js`, poi aggiungilo in `index.html` e in `sw.js`.
-  La scheda "Mappa", alcune fonti della scheda "Anamnesi ed EO" e i calcolatori sono ancora specifici della tosse (`assets/app.js`).
+- Nuovo sintomo: copia un file in `data/sintomi/`, poi aggiungilo in `index.html` e in `sw.js` (aumentando anche il numero di versione in `sw.js`). Mappa, soglie dei parametri e fonti sono nel file del sintomo.
+- Nuovo calcolatore: `data/calcoli.js`, poi richiamalo con `calcoli:[...]` nel sintomo.
 - Nuove fonti: `data/fonti.js`.
 - Sintassi: `[[id-farmaco]]` crea il link; `{v}` mette l'etichetta "da verificare".
 

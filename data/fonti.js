@@ -1,5 +1,5 @@
 /* Registro delle fonti. Ogni quadro clinico e ogni scheda farmaco le richiama per id. */
-window.DB = { fonti: {}, farmaci: [], sintomi: [], aggiornato: "04/12/2026" };
+window.DB = { fonti: {}, farmaci: [], sintomi: [], aggiornato: "06/12/2026" };
 const ER = "https://assr.regione.emilia-romagna.it/antibioticoresistenza-infezioni/antibiotici-e-resistenze/schede-gestione-infezioni";
 Object.assign(DB.fonti, {
   er_pac:   {n:"Regione Emilia-Romagna – Polmonite comunitaria, adulto", a:"09/2024", it:true, u:ER+"/adulti/pac"},
@@ -46,4 +46,56 @@ Object.assign(DB.fonti, {
   s_ceti:   {n:"RCP cetirizina EG 10 mg (Mediately)", a:"consultato 12/2026", it:true, u:"https://mediately.co/it/drugs/8u5NkQG0vmFiUAMEGsmIKUUvqeh/cetirizina-eg-10-mg-compresse-rivestite-con-film"},
   s_monte:  {n:"RCP Singulair 10 mg (Mediately)", a:"consultato 12/2026", it:true, u:"https://mediately.co/it/drugs/SieqOk61o0E2QpOz8yHkIeYlYBG/singulair-28-cpr-riv-10-mg-1"},
   s_panto:  {n:"RCP pantoprazolo EG 40 mg (Mediately)", a:"consultato 12/2026", it:true, u:"https://mediately.co/it/drugs/1xTeWghAYbj7U71Jq2vIk0mMegb/pantoprazolo-eg-40-mg-compresse-gastroresistenti"}
+});
+
+/* ---- dispnea ---- */
+const MED="https://mediately.co/it/drugs/";
+Object.assign(DB.fonti, {
+  msd_disp: {n:"Manuale MSD – Dispnea", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/pneumologia/sintomi-delle-patologie-polmonari/dispnea"},
+  esc_hf_press:{n:"ESC – Novità delle linee guida 2026 sullo scompenso (comunicato)", a:"2026", u:"https://www.escardio.org/news/press/press-releases/major-changes-made-to-the-esc-guidelines-on-heart-failure/"},
+  esc_hf_pc:{n:"ESC 2026 scompenso: lettura per le cure primarie (commento, PMC)", a:"2026", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC13780371/"},
+  hf_np:    {n:"Soglie NT-proBNP per età: studio di accuratezza (Taylor et al., ESC Heart Failure)", a:"2025", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12450762/"},
+  hf_acuto: {n:"Scompenso scompensato in urgenza secondo ESC 2026 (sintesi in spagnolo, Cardioteca)", a:"10/2026", u:"https://www.cardioteca.com/insuficiencia-cardiaca/8773-insuficiencia-cardiaca-descompensada-urgencias.html"},
+  msd_epa:  {n:"Manuale MSD – Edema polmonare", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/cardiologia/insufficienza-cardiaca/edema-polmonare"},
+  rcuk_ana: {n:"Resuscitation Council UK – Trattamento dell'anafilassi", a:"consultato 12/2026", u:"https://resus.org.uk/media/337/download"},
+  rcuk_chok:{n:"Resuscitation Council UK – Soffocamento nell'adulto (algoritmo)", a:"2025", u:"https://www.resus.org.uk/sites/default/files/2025-10/Adult%20choking%20algorithm%202025%20.pdf"},
+  perc:     {n:"Regola PERC (WikEM)", a:"consultato 12/2026", u:"https://wikem.org/wiki/PERC_rule"},
+  msd_pnx:  {n:"Manuale MSD – Pneumotorace", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/pneumologia/patologie-mediastiniche-e-pleuriche/pneumotorace"},
+  msd_sca:  {n:"Manuale MSD – Farmaci per le sindromi coronariche acute", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/cardiologia/coronaropatia/farmaci-per-le-sindromi-coronariche-acute"},
+  co:       {n:"Intossicazione da monossido di carbonio (WikEM, traduzione automatica)", a:"consultato 12/2026", it:true, u:"https://wikem.org/wiki/CO_Poisoning/it"},
+  s_adre:   {n:"RCP adrenalina S.A.L.F. 1 mg/ml (Mediately)", a:"consultato 12/2026", it:true, u:MED+"DIcAJ72uPi65kHKLhXVLVZ0ocde/adrenalina-s-a-l-f-1-mg-ml-soluzione-iniettabile"},
+  s_furo:   {n:"RCP Lasix fiale 20 mg (Mediately)", a:"RCP 04/2022", it:true, u:MED+"Hcokibcr29l7Azpe7OoMa9pIRBx/lasix-fiale-20mg-2ml-soluzione-iniettabile"},
+  s_asa:    {n:"RCP Ascriptin compresse (Mediately)", a:"consultato 12/2026", it:true, u:MED+"7VWkVEJhCarLXLVG33SSc8jN66D/ascriptin-compresse"},
+
+  /* ---- mal di gola ---- */
+  er_fa:    {n:"Regione Emilia-Romagna – Faringotonsillite, adulto", a:"09/2024", it:true, u:ER+"/adulti/ft-ad.pdf"},
+  nice84:   {n:"NICE NG84 – Sore throat (acute): antimicrobial prescribing, visual summary", a:"agg. 02/2023", u:"https://www.nice.org.uk/guidance/ng84/resources/sore-throat-acute-in-adults-antimicrobial-prescribing-visual-summary-pdf-11315864557"},
+  mcisaac:  {n:"Punteggio di Centor modificato (McIsaac), calcolatore MSD", a:"consultato 12/2026", u:"https://www.msdmanuals.com/iframe/manual/medical-calculators/centormcissacsorethroatcriteria.htm"},
+  msd_gola: {n:"Manuale MSD – Mal di gola", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/disturbi-di-orecchio-naso-e-gola/approccio-al-paziente-con-sintomi-a-carico-di-naso-e-faringe/mal-di-gola"},
+  msd_asc:  {n:"Manuale MSD – Ascesso e cellulite peritonsillare", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it-it/professionale/disturbi-di-orecchio,-naso-e-gola/disturbi-della-cavit%C3%A0-orale-e-della-faringe/ascesso-e-cellulite-peritonsillare"},
+  aafp_mono:{n:"AAFP – Infectious Mononucleosis (rassegna)", a:"2023", u:"https://www.aafp.org/afp/2023/0100/infectious-mononucleosis"},
+
+  /* ---- disturbi urinari ---- */
+  er_cis:   {n:"Regione Emilia-Romagna – Cistite, donna adulta non gravida", a:"09/2024", it:true, u:ER+"/adulti/cistite/@@download/file/Cistite-Dn.pdf"},
+  eau_uti:  {n:"EAU – Guidelines on Urological Infections", a:"2026", u:"https://d56bochluxqnz.cloudfront.net/documents/full-guideline/EAU-Guidelines-on-Urological-Infections-2026.pdf"},
+  eau_lit:  {n:"EAU – Urolithiasis, pocket guidelines", a:"2026", u:"https://d56bochluxqnz.cloudfront.net/documents/pocket-guidelines/EAU-Pocket-on-Urolithiasis-2026.pdf"},
+  nice109:  {n:"NICE NG109 – UTI (lower): antimicrobial prescribing, visual summary", a:"versione 2019", u:"https://www.nice.org.uk/guidance/ng109/resources/visual-summary-pdf-6544021069"},
+  nice110:  {n:"NICE NG110 – Prostatitis (acute), visual summary", a:"consultato 12/2026", u:"https://www.nice.org.uk/guidance/ng110/resources/visual-summary-pdf-6544018477"},
+  nice111:  {n:"NICE NG111 – Pyelonephritis (acute), visual summary", a:"09/2024", u:"https://nice.org.uk/guidance/ng111/resources/visual-summary-pdf-6544161037"},
+  msd_vb:   {n:"Manuale MSD – Vaginosi batterica", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/ginecologia-e-ostetricia/vaginite-cervicite-e-malattia-infiammatoria-pelvica/vaginosi-batterica"},
+  msd_cand: {n:"Manuale MSD – Vaginite da Candida", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/ginecologia-e-ostetricia/vaginite-cervicite-e-malattia-infiammatoria-pelvica/vaginite-da-candida"},
+  msd_trich:{n:"Manuale MSD – Tricomoniasi", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/malattie-infettive/infezioni-a-trasmissione-sessuale/trichomoniasi"},
+  msd_tors: {n:"Manuale MSD – Torsione testicolare", a:"consultato 12/2026", it:true, u:"https://www.msdmanuals.com/it/professionale/disturbi-genitourinari/disturbi-penieni-e-scrotali/torsione-testicolare"},
+  s_fosfo:  {n:"Regione Emilia-Romagna – Scheda fosfomicina", a:"09/2025", it:true, u:ER+"/antibiotici/watch/fosfomicina_scheda.pdf/@@download/file/Fosfomicina_scheda.pdf"},
+  ema_fosfo:{n:"EMA – Fosfomicina, rivalutazione art. 31 (informazioni sul prodotto)", a:"consultato 12/2026", it:true, u:"https://www.ema.europa.eu/it/documents/referral/fosfomycin-article-31-referral-annex-iii_it.pdf"},
+  s_nitro:  {n:"Regione Emilia-Romagna – Scheda nitrofurantoina", a:"consultato 12/2026", it:true, u:ER+"/antibiotici/access/nitrofurantoina_scheda.pdf"},
+  s_neofur: {n:"Scheda tecnica Neo-Furadantin (Torrinomedica)", a:"consultato 12/2026", it:true, u:"https://www.torrinomedica.it/schede-farmaci/Neo_Furadantin/"},
+  s_tmp:    {n:"Regione Emilia-Romagna – Scheda sulfametossazolo/trimetoprim", a:"09/2025", it:true, u:ER+"/antibiotici/access/sulfa_trim_scheda-2.pdf"},
+  s_cefa:   {n:"Regione Emilia-Romagna – Scheda cefalexina", a:"09/2025", it:true, u:ER+"/antibiotici/access/cefalexina_scheda.pdf/@@download/file/Cefalexina_scheda.pdf"},
+  s_cefa_rcp:{n:"RCP Ceporex 1 g (Mediately)", a:"consultato 12/2026", it:true, u:MED+"Hu8BayuSVtPA9QnY4hL55c2LnYP/ceporex-1-g-compresse-rivestite-con-film"},
+  s_cipro:  {n:"Regione Emilia-Romagna – Scheda ciprofloxacina", a:"consultato 12/2026", it:true, u:ER+"/antibiotici/watch/ciprofloxacina_scheda.pdf/@@download/file/ciprofloxacina_scheda%20.pdf"},
+  s_cipro_rcp:{n:"RCP ciprofloxacina ratiopharm 500 mg (Mediately)", a:"consultato 12/2026", it:true, u:MED+"1Tu8cEtjT0V23uoZpLYDV5ourbO/Ciprofloxacina-ratiopharm-500-mg-compresse-rivestite"},
+  s_flagyl: {n:"RCP Flagyl 250 mg (Mediately)", a:"consultato 12/2026", it:true, u:MED+"PhS2UN5bFRuojO1IPz37ItKnqRY/flagyl-250-mg-compresse"},
+  s_fluco:  {n:"RCP fluconazolo Sandoz 150 mg (Mediately)", a:"consultato 12/2026", it:true, u:MED+"9apCXiu70pNQ7bC91tGCs2khMxp/Fluconazolo-sandoz-150-mg-capsule-rigide"},
+  s_diclo:  {n:"RCP Voltaren fiale 75 mg (Mediately)", a:"consultato 12/2026", it:true, u:MED+"WXMcVwXj02U2LjENBRzhF2YPuMb/Voltaren-5-fiale-im-75-mg-3-ml"}
 });
